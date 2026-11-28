@@ -329,10 +329,35 @@
       align-items: center;
       justify-content: center;
       background: #ffffff;
-      color: #000000;
       border-radius: 50%;
-      font-size: 34px;
-      font-family: "Century Gothic", "CenturyGothic", "AppleGothic", Arial, sans-serif;
+    }
+
+    .vinyl-heart {
+      position: relative;
+      width: 30px;
+      height: 27px;
+      background: #000000;
+      transform: rotate(-45deg);
+    }
+
+    .vinyl-heart::before,
+    .vinyl-heart::after {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: #000000;
+      border-radius: 50%;
+    }
+
+    .vinyl-heart::before {
+      top: -15px;
+      left: 0;
+    }
+
+    .vinyl-heart::after {
+      top: 0;
+      left: 15px;
     }
 
     .vinyl-needle {
@@ -673,7 +698,7 @@
     <div class="vinyl-stage">
       <div class="vinyl-record" id="vinylRecord">
         <div class="vinyl-center">
-          <3
+          <div class="vinyl-heart"></div>
         </div>
       </div>
 
