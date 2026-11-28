@@ -291,11 +291,9 @@
     }
 
     .vinyl-stage {
-      position: relative;
       width: 100%;
       max-width: 350px;
       margin: 0 auto;
-      padding: 20px 0 0;
     }
 
     .vinyl-record {
@@ -338,11 +336,10 @@
     }
 
     .vinyl-needle {
-      position: absolute;
-      top: 0;
-      right: 10px;
+      position: relative;
       width: 90px;
       height: 170px;
+      margin: -170px 0 0 auto;
       cursor: pointer;
       z-index: 3;
     }
@@ -374,23 +371,25 @@
     }
 
     .vinyl-text {
-      position: absolute;
-      top: 70px;
-      right: -10px;
-      width: 170px;
-      padding: 16px;
-      border: 2px solid #ffffff;
-      background: #000000;
+      max-width: 350px;
+      margin: 30px auto 0;
+      font-family: "Century Gothic", "CenturyGothic", "AppleGothic", Arial, sans-serif;
+      font-style: italic;
+      font-size: 17px;
+      line-height: 1.5;
       color: #ffffff;
-      font-size: 14px;
-      line-height: 1.3;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      z-index: 4;
+      min-height: 120px;
     }
 
-    .vinyl-text.visible {
+    .vinyl-line {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .vinyl-line.visible {
       opacity: 1;
+      transform: translateY(0);
     }
 
     .final-text {
@@ -683,9 +682,7 @@
         </div>
       </div>
 
-      <div class="vinyl-text" id="vinylText">
-        нажми на иглу
-      </div>
+      <div class="vinyl-text" id="vinylText"></div>
     </div>
 
     <button class="next-button hidden" id="vinylNextButton" onclick="openFinal()">
@@ -860,7 +857,6 @@
       "этот момент останется с тобой."
     ];
 
-    let vinylPhraseIndex = 0;
     let vinylStarted = false;
 
     function playVinyl() {
@@ -875,26 +871,25 @@
       record.classList.add("playing");
       needle.classList.add("playing");
 
-      text.classList.add("visible");
-      text.textContent = vinylPhrases[0];
-
-      vinylPhraseIndex = 1;
-
-      const interval = setInterval(() => {
-        if (vinylPhraseIndex >= vinylPhrases.length) {
-          clearInterval(interval);
-          document.getElementById("vinylNextButton").classList.remove("hidden");
-          return;
-        }
-
-        text.classList.remove("visible");
-
+      vinylPhrases.forEach((phrase, index) => {
         setTimeout(() => {
-          text.textContent = vinylPhrases[vinylPhraseIndex];
-          text.classList.add("visible");
-          vinylPhraseIndex++;
-        }, 500);
-      }, 3200);
+          const line = document.createElement("div");
+          line.className = "vinyl-line";
+          line.textContent = phrase;
+
+          text.appendChild(line);
+
+          setTimeout(() => {
+            line.classList.add("visible");
+          }, 50);
+        }, index * 3200);
+      });
+
+      const finishTime = vinylPhrases.length * 3200 + 1200;
+
+      setTimeout(() => {
+        document.getElementById("vinylNextButton").classList.remove("hidden");
+      }, finishTime);
     }
 
     function drawNoise(canvas) {
