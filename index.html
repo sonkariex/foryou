@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>притяжение</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 18px 80px;
+      background: #000000;
+      color: #ffffff;
+      font-family: "Century Gothic", "CenturyGothic", "AppleGothic", Arial, sans-serif;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    h1,
+    h2 {
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #ffffff;
+    }
+
+    h1 {
+      margin: 20px 0 12px;
+      font-size: 36px;
+    }
+
+    h2 {
+      margin: 45px 0 16px;
+      font-size: 17px;
+    }
+
+    p {
+      max-width: 420px;
+      margin: 0 auto;
+      font-size: 15px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    .section {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .button {
+      margin-top: 26px;
+      padding: 18px 36px;
+      font-family: inherit;
+      font-size: 17px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: #000000;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    .photos {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .photo-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      aspect-ratio: 3 / 4;
+      margin: 0 auto;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scratch {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+      cursor: crosshair;
+      transition: opacity 0.6s ease;
+    }
+
+    .scratch.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 330px;
+      height: 190px;
+      margin: 0 auto;
+      perspective: 900px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s ease;
+      transform-style: preserve-3d;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-front,
+    .card-back {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 16px;
+      line-height: 1.35;
+      backface-visibility: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .game {
+      margin-top: 55px;
+    }
+
+    .game-counter {
+      margin-top: 20px;
+      font-size: 15px;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    .game-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .game-button {
+      width: 100%;
+      padding: 16px 12px;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.25;
+      color: #ffffff;
+      background: #000000;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    .game-button.selected {
+      border-style: dashed;
+      border-width: 3px;
+    }
+
+    .game-button.matched {
+      color: #000000;
+      background: #ffffff;
+      pointer-events: none;
+    }
+
+    .sound {
+      margin-top: 40px;
+    }
+
+    .final-text {
+      margin-top: 14px;
+      font-size: 16px;
+    }
+
+    .telegram {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 18px 34px;
+      font-family: inherit;
+      font-size: 17px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+    }
+
+    .note {
+      margin-top: 16px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <section class="section visible start">
+    <h1>притяжение</h1>
+
+    <p>
+      иногда одна песня остаётся с тобой не потому, что она просто понравилась,
+      а потому, что с ней связаны моменты, которые невозможно повторить.
+    </p>
+
+    <button class="button" onclick="openStory()">
+      начать
+    </button>
+  </section>
+
+  <section id="story" class="section hidden">
+    <h2>смотри, что у меня есть</h2>
+
+    <div class="photos">
+      <div class="photo-wrap">
+        <img class="photo" src="photo1.jpg" alt="">
+        <canvas class="scratch"></canvas>
+      </div>
+
+      <div class="photo-wrap">
+        <img class="photo" src="photo2.jpg" alt="">
+        <canvas class="scratch"></canvas>
+      </div>
+
+      <div class="photo-wrap">
+        <img class="photo" src="photo3.jpg" alt="">
+        <canvas class="scratch"></canvas>
+      </div>
+    </div>
+
+    <button class="button" id="nextButton" onclick="showCards()">
+      дальше
+    </button>
+
+    <div id="cardsBlock" class="hidden">
+      <h2>маленькие подсказки</h2>
+
+      <div class="cards">
+        <div class="card" onclick="flipCard(this)">
+          <div class="card-inner">
+            <div class="card-front">нажми, чтобы открыть</div>
+            <div class="card-back">сначала песня не зацепила. потом всё изменилось.</div>
+          </div>
+        </div>
+
+        <div class="card" onclick="flipCard(this)">
+          <div class="card-inner">
+            <div class="card-front">ещё одна подсказка</div>
+            <div class="card-back">на концерте эта песня стала чем-то личным.</div>
+          </div>
+        </div>
+
+        <div class="card" onclick="flipCard(this)">
+          <div class="card-inner">
+            <div class="card-front">последняя подсказка</div>
+            <div class="card-back">иногда стоит просто довериться моменту.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="game">
+      <h2>собери строки</h2>
+
+      <p>
+        нажми на начало фразы, затем на её продолжение.
+      </p>
+
+      <div class="game-counter" id="gameCounter">
+        собрано 0 из 6
+      </div>
+
+      <div class="game-board">
+        <div class="game-column">
+          <button class="game-button left" data-pair="1" onclick="chooseLeft(this)">
+            [СТРОКА 1 — НАЧАЛО]
+          </button>
+
+          <button class="game-button left" data-pair="2" onclick="chooseLeft(this)">
+            [СТРОКА 2 — НАЧАЛО]
+          </button>
+
+          <button class="game-button left" data-pair="3" onclick="chooseLeft(this)">
+            [СТРОКА 3 — НАЧАЛО]
+          </button>
+
+          <button class="game-button left" data-pair="4" onclick="chooseLeft(this)">
+            [СТРОКА 4 — НАЧАЛО]
+          </button>
+
+          <button class="game-button left" data-pair="5" onclick="chooseLeft(this)">
+            [СТРОКА 5 — НАЧАЛО]
+          </button>
+
+          <button class="game-button left" data-pair="6" onclick="chooseLeft(this)">
+            [СТРОКА 6 — НАЧАЛО]
+          </button>
+        </div>
+
+        <div class="game-column">
+          <button class="game-button right" data-pair="4" onclick="chooseRight(this)">
+            [СТРОКА 4 — ПРОДОЛЖЕНИЕ]
+          </button>
+
+          <button class="game-button right" data-pair="6" onclick="chooseRight(this)">
+            [СТРОКА 6 — ПРОДОЛЖЕНИЕ]
+          </button>
+
+          <button class="game-button right" data-pair="1" onclick="chooseRight(this)">
+            [СТРОКА 1 — ПРОДОЛЖЕНИЕ]
+          </button>
+
+          <button class="game-button right" data-pair="3" onclick="chooseRight(this)">
+            [СТРОКА 3 — ПРОДОЛЖЕНИЕ]
+          </button>
+
+          <button class="game-button right" data-pair="5" onclick="chooseRight(this)">
+            [СТРОКА 5 — ПРОДОЛЖЕНИЕ]
+          </button>
+
+          <button class="game-button right" data-pair="2" onclick="chooseRight(this)">
+            [СТРОКА 2 — ПРОДОЛЖЕНИЕ]
+          </button>
+        </div>
+      </div>
+
+      <div class="sound">
+        <button class="button hidden" id="finalButton" onclick="openFinal()">
+          открыть подарок
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="final" class="section hidden">
+    <h2>открыть подарок</h2>
+
+    <p class="final-text">
+      кое-что уже ждёт тебя в telegram.
+    </p>
+
+    <a class="telegram" href="https://t.me/ТВОЙ_ТЕЛЕГРАМ">
+      открыть telegram
+    </a>
+
+    <p class="note">
+      сайт сделан специально для тебя.
+    </p>
+  </section>
+
+  <script>
+    function drawNoise(canvas) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, h);
+
+      const colors = ["#ffffff", "#ffffff", "#6b6b6b", "#2a2a2a"];
+
+      for (let i = 0; i < (w * h) / 14; i++) {
+        ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+        ctx.globalAlpha = 0.2 + Math.random() * 0.6;
+        ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+      }
+
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = 0.1 + Math.random() * 0.2;
+        ctx.fillRect(0, Math.random() * h, w, 2 + Math.random() * 6);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 18px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("сотри помехи", w / 2, h / 2);
+    }
+
+    function initScratch(canvas) {
+      if (canvas.dataset.ready === "1") return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height);
+      canvas.dataset.ready = "1";
+
+      drawNoise(canvas);
+
+      const ctx = canvas.getContext("2d");
+      let drawing = false;
+      let lastX = 0;
+      let lastY = 0;
+      let moves = 0;
+
+      function pos(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (canvas.width / r.width),
+          y: (e.clientY - r.top) * (canvas.height / r.height)
+        };
+      }
+
+      function erase(x, y) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.lineWidth = 56;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        lastX = x;
+        lastY = y;
+      }
+
+      function checkProgress() {
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        let total = 0;
+
+        for (let i = 3; i < data.length; i += 4 * 40) {
+          total++;
+          if (data[i] < 20) cleared++;
+        }
+
+        if (cleared / total > 0.55) {
+          canvas.classList.add("done");
+        }
+      }
+
+      canvas.addEventListener("pointerdown", e => {
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const p = pos(e);
+        lastX = p.x;
+        lastY = p.y;
+        erase(p.x, p.y);
+      });
+
+      canvas.addEventListener("pointermove", e => {
+        if (!drawing) return;
+        const p = pos(e);
+        erase(p.x, p.y);
+        moves++;
+        if (moves % 12 === 0) checkProgress();
+      });
+
+      const stop = () => {
+        drawing = false;
+        checkProgress();
+      };
+
+      canvas.addEventListener("pointerup", stop);
+      canvas.addEventListener("pointercancel", stop);
+    }
+
+    function initAllScratch() {
+      document.querySelectorAll(".scratch").forEach(initScratch);
+    }
+
+    let selectedLeft = null;
+    let matchedPairs = 0;
+
+    function openStory() {
+      const story = document.getElementById("story");
+      story.classList.remove("hidden");
+
+      setTimeout(() => {
+        initAllScratch();
+        story.classList.add("visible");
+        story.scrollIntoView({ behavior: "smooth" });
+      }, 50);
+    }
+
+    function showCards() {
+      const cardsBlock = document.getElementById("cardsBlock");
+      const nextButton = document.getElementById("nextButton");
+
+      cardsBlock.classList.remove("hidden");
+      nextButton.classList.add("hidden");
+
+      setTimeout(() => {
+        cardsBlock.classList.add("visible");
+        cardsBlock.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 50);
+    }
+
+    function flipCard(card) {
+      card.classList.toggle("flipped");
+    }
+
+    function chooseLeft(button) {
+      if (button.classList.contains("matched")) {
+        return;
+      }
+
+      document.querySelectorAll(".game-button.left").forEach(item => {
+        item.classList.remove("selected");
+      });
+
+      button.classList.add("selected");
+      selectedLeft = button;
+    }
+
+    function chooseRight(button) {
+      if (button.classList.contains("matched") || !selectedLeft) {
+        return;
+      }
+
+      const leftPair = selectedLeft.dataset.pair;
+      const rightPair = button.dataset.pair;
+
+      if (leftPair === rightPair) {
+        selectedLeft.classList.remove("selected");
+        selectedLeft.classList.add("matched");
+        button.classList.add("matched");
+
+        matchedPairs++;
+        document.getElementById("gameCounter").textContent =
+          "собрано " + matchedPairs + " из 6";
+
+        selectedLeft = null;
+
+        if (matchedPairs === 6) {
+          const finalButton = document.getElementById("finalButton");
+          finalButton.classList.remove("hidden");
+
+          setTimeout(() => {
+            finalButton.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 300);
+        }
+      } else {
+        selectedLeft.classList.remove("selected");
+        selectedLeft = null;
+      }
+    }
+
+    function openFinal() {
+      const final = document.getElementById("final");
+      final.classList.remove("hidden");
+
+      setTimeout(() => {
+        final.classList.add("visible");
+        final.scrollIntoView({ behavior: "smooth" });
+      }, 50);
+    }
+  </script>
+</body>
+</html>
