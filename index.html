@@ -678,7 +678,7 @@
       <div class="vinyl-record" id="vinylRecord">
         <div class="vinyl-center">
           <svg class="vinyl-heart" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 21s-7.5-4.7-9.6-9.1C.8 8.6 2.4 4.5 6.2 4.5c2.2 0 3.9 1.3 5.8 3.5 1.9-2.2 3.6-3.5 5.8-3.5 3.8 0 5.4 4.1 3.8 7.4C19.5 16.3 12 21 12 21z"/>
+            <path d="M12 21s-7.5-4.7-9.6-9.1C.8 8.6 2.4 4.5 6.2 4.5c2.2 0 3.9 1.3 5.8 3.5 1.9-2.2 3.6-3.5 5.8-3.5 3.8 0 5.4 4.1 3.8 7.4C19.5 16.3 12 21 12 21z"></path>
           </svg>
         </div>
       </div>
@@ -716,7 +716,7 @@
       const photos = document.getElementById("photos");
       photos.classList.remove("hidden");
 
-      setTimeout(() => {
+      setTimeout(function () {
         initAllScratch();
         photos.classList.add("visible");
         photos.scrollIntoView({ behavior: "smooth" });
@@ -727,7 +727,7 @@
       const cards = document.getElementById("cards");
       cards.classList.remove("hidden");
 
-      setTimeout(() => {
+      setTimeout(function () {
         cards.classList.add("visible");
         cards.scrollIntoView({ behavior: "smooth" });
       }, 50);
@@ -737,7 +737,7 @@
       const radio = document.getElementById("radio");
       radio.classList.remove("hidden");
 
-      setTimeout(() => {
+      setTimeout(function () {
         radio.classList.add("visible");
         radio.scrollIntoView({ behavior: "smooth" });
       }, 50);
@@ -747,7 +747,7 @@
       const game = document.getElementById("game");
       game.classList.remove("hidden");
 
-      setTimeout(() => {
+      setTimeout(function () {
         game.classList.add("visible");
         game.scrollIntoView({ behavior: "smooth" });
       }, 50);
@@ -757,7 +757,7 @@
       const vinyl = document.getElementById("vinyl");
       vinyl.classList.remove("hidden");
 
-      setTimeout(() => {
+      setTimeout(function () {
         vinyl.classList.add("visible");
         vinyl.scrollIntoView({ behavior: "smooth" });
       }, 50);
@@ -769,7 +769,7 @@
       const final = document.getElementById("final");
       final.classList.remove("hidden");
 
-      setTimeout(() => {
+      setTimeout(function () {
         final.classList.add("visible");
         final.scrollIntoView({ behavior: "smooth" });
       }, 50);
@@ -785,7 +785,7 @@
 
       let foundIndex = -1;
 
-      radioFrequencies.forEach((frequency, index) => {
+      radioFrequencies.forEach(function (frequency, index) {
         if (!radioFound[index] && Math.abs(radioValue - frequency) < 0.3) {
           foundIndex = index;
         }
@@ -797,7 +797,9 @@
         const story = document.getElementById("story" + (foundIndex + 1));
         story.classList.remove("hidden");
 
-        const foundCount = radioFound.filter(item => item).length;
+        const foundCount = radioFound.filter(function (item) {
+          return item;
+        }).length;
 
         if (foundCount === 3) {
           document.getElementById("radioNextButton").classList.remove("hidden");
@@ -823,13 +825,13 @@
         ) * 180 / Math.PI;
       }
 
-      knob.addEventListener("pointerdown", event => {
+      knob.addEventListener("pointerdown", function (event) {
         active = true;
         knob.setPointerCapture(event.pointerId);
         lastAngle = getAngle(event);
       });
 
-      knob.addEventListener("pointermove", event => {
+      knob.addEventListener("pointermove", function (event) {
         if (!active) return;
 
         const angle = getAngle(event);
@@ -845,13 +847,13 @@
 
         lastAngle = angle;
 
-        inner.style.transform = `rotate(${(radioValue - 88) * 18}deg)`;
+        inner.style.transform = "rotate(" + ((radioValue - 88) * 18) + "deg)";
         updateRadio();
       });
 
-      const stop = () => {
+      function stop() {
         active = false;
-      };
+      }
 
       knob.addEventListener("pointerup", stop);
       knob.addEventListener("pointercancel", stop);
@@ -878,15 +880,15 @@
       record.classList.add("playing");
       needle.classList.add("playing");
 
-      vinylPhrases.forEach((phrase, index) => {
-        setTimeout(() => {
+      vinylPhrases.forEach(function (phrase, index) {
+        setTimeout(function () {
           const line = document.createElement("div");
           line.className = "vinyl-line";
           line.textContent = phrase;
 
           text.appendChild(line);
 
-          setTimeout(() => {
+          setTimeout(function () {
             line.classList.add("visible");
           }, 50);
         }, index * 3200);
@@ -894,7 +896,7 @@
 
       const finishTime = vinylPhrases.length * 3200 + 1200;
 
-      setTimeout(() => {
+      setTimeout(function () {
         document.getElementById("vinylNextButton").classList.remove("hidden");
       }, finishTime);
     }
@@ -983,7 +985,7 @@
         }
       }
 
-      canvas.addEventListener("pointerdown", e => {
+      canvas.addEventListener("pointerdown", function (e) {
         drawing = true;
         canvas.setPointerCapture(e.pointerId);
         const p = pos(e);
@@ -992,7 +994,7 @@
         erase(p.x, p.y);
       });
 
-      canvas.addEventListener("pointermove", e => {
+      canvas.addEventListener("pointermove", function (e) {
         if (!drawing) return;
         const p = pos(e);
         erase(p.x, p.y);
@@ -1000,10 +1002,10 @@
         if (moves % 12 === 0) checkProgress();
       });
 
-      const stop = () => {
+      function stop() {
         drawing = false;
         checkProgress();
-      };
+      }
 
       canvas.addEventListener("pointerup", stop);
       canvas.addEventListener("pointercancel", stop);
@@ -1025,7 +1027,7 @@
         return;
       }
 
-      document.querySelectorAll(".game-button.left").forEach(item => {
+      document.querySelectorAll(".game-button.left").forEach(function (item) {
         item.classList.remove("selected");
       });
 
@@ -1056,5 +1058,17 @@
           const vinylButton = document.getElementById("vinylButton");
           vinylButton.classList.remove("hidden");
 
-          setTimeout(() => {
-            vinylButton.scrollIntoView({ behavior:
+          setTimeout(function () {
+            vinylButton.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 300);
+        }
+      } else {
+        selectedLeft.classList.remove("selected");
+        selectedLeft = null;
+      }
+    }
+
+    initRadioKnob();
+  </script>
+</body>
+</html>
