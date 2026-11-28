@@ -286,8 +286,95 @@
       pointer-events: none;
     }
 
-    .sound {
-      margin-top: 40px;
+    .vinyl {
+      margin-top: 55px;
+    }
+
+    .vinyl-player {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border: 2px solid #ffffff;
+      overflow: hidden;
+    }
+
+    .vinyl-record {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 82%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #000000 0 6px,
+          #1a1a1a 6px 7px
+        );
+      border: 2px solid #ffffff;
+    }
+
+    .vinyl-record.spinning {
+      animation: vinyl-spin 4s linear infinite;
+    }
+
+    .vinyl-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 46%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #000000;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      font-size: 15px;
+      line-height: 1.3;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .vinyl-needle {
+      position: absolute;
+      top: 8%;
+      right: 8%;
+      width: 46%;
+      height: 46%;
+      cursor: pointer;
+      transition: transform 0.8s ease;
+      transform-origin: top right;
+    }
+
+    .vinyl-needle.playing {
+      transform: rotate(28deg);
+    }
+
+    .vinyl-needle-line {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 4px;
+      height: 100%;
+      background: #ffffff;
+      transform-origin: top right;
+      transform: rotate(18deg);
+    }
+
+    .vinyl-needle-head {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 22px;
+      height: 22px;
+      background: #ffffff;
+      border-radius: 50%;
     }
 
     .final-text {
@@ -363,6 +450,16 @@
 
       100% {
         transform: translate(1px, 0);
+      }
+    }
+
+    @keyframes vinyl-spin {
+      from {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
       }
     }
   </style>
@@ -547,11 +644,30 @@
       </div>
     </div>
 
-    <div class="sound">
-      <button class="next-button hidden" id="finalButton" onclick="openFinal()">
-        открыть подарок
-      </button>
+    <button class="next-button hidden" id="vinylNextButton" onclick="openVinyl()">
+      дальше
+    </button>
+  </section>
+
+  <section id="vinyl" class="section hidden">
+    <h2>включи пластинку</h2>
+
+    <div class="vinyl-player">
+      <div class="vinyl-record" id="vinylRecord">
+        <div class="vinyl-center" id="vinylText">
+          нажми на иглу
+        </div>
+      </div>
+
+      <div class="vinyl-needle" id="vinylNeedle" onclick="startVinyl()">
+        <div class="vinyl-needle-line"></div>
+        <div class="vinyl-needle-head"></div>
+      </div>
     </div>
+
+    <button class="next-button hidden" id="finalButton" onclick="openFinal()">
+      открыть подарок
+    </button>
   </section>
 
   <section id="final" class="section hidden">
@@ -610,6 +726,16 @@
       }, 50);
     }
 
+    function openVinyl() {
+      const vinyl = document.getElementById("vinyl");
+      vinyl.classList.remove("hidden");
+
+      setTimeout(() => {
+        vinyl.classList.add("visible");
+        vinyl.scrollIntoView({ behavior: "smooth" });
+      }, 50);
+    }
+
     function openFinal() {
       document.getElementById("finalButton").classList.add("hidden");
 
@@ -620,6 +746,48 @@
         final.classList.add("visible");
         final.scrollIntoView({ behavior: "smooth" });
       }, 50);
+    }
+
+    const vinylPhrases = [
+      "сначала песня не зацепила",
+      "потом она втянулась",
+      "на концерте вы плакали вместе",
+      "этот момент останется с тобой"
+    ];
+
+    let vinylStarted = false;
+
+    function startVinyl() {
+      if (vinylStarted) return;
+      vinylStarted = true;
+
+      const record = document.getElementById("vinylRecord");
+      const needle = document.getElementById("vinylNeedle");
+      const text = document.getElementById("vinylText");
+
+      needle.classList.add("playing");
+      record.classList.add("spinning");
+
+      let index = 0;
+
+      function showNextPhrase() {
+        if (index >= vinylPhrases.length) {
+          text.textContent = "песня, которая осталась с тобой";
+
+          setTimeout(() => {
+            document.getElementById("finalButton").classList.remove("hidden");
+          }, 1200);
+
+          return;
+        }
+
+        text.textContent = vinylPhrases[index];
+        index++;
+
+        setTimeout(showNextPhrase, 3200);
+      }
+
+      setTimeout(showNextPhrase, 900);
     }
 
     const radioFrequencies = [92.4, 97.8, 103.6];
@@ -858,12 +1026,7 @@
         selectedLeft = null;
 
         if (matchedPairs === 6) {
-          const finalButton = document.getElementById("finalButton");
-          finalButton.classList.remove("hidden");
-
-          setTimeout(() => {
-            finalButton.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 300);
+          document.getElementById("vinylNextButton").classList.remove("hidden");
         }
       } else {
         selectedLeft.classList.remove("selected");
