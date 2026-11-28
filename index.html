@@ -290,91 +290,107 @@
       margin-top: 55px;
     }
 
-    .vinyl-player {
+    .vinyl-stage {
       position: relative;
       width: 100%;
       max-width: 350px;
-      aspect-ratio: 1 / 1;
       margin: 0 auto;
-      border: 2px solid #ffffff;
-      overflow: hidden;
+      padding: 20px 0 0;
     }
 
     .vinyl-record {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 82%;
-      aspect-ratio: 1 / 1;
-      transform: translate(-50%, -50%);
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto;
+      border: 2px solid #ffffff;
       border-radius: 50%;
       background:
         repeating-radial-gradient(
           circle at center,
           #000000 0 6px,
-          #1a1a1a 6px 7px
+          #111111 6px 7px
         );
-      border: 2px solid #ffffff;
+      animation: vinyl-spin 6s linear infinite;
+      animation-play-state: paused;
     }
 
-    .vinyl-record.spinning {
-      animation: vinyl-spin 4s linear infinite;
+    .vinyl-record.playing {
+      animation-play-state: running;
     }
 
     .vinyl-center {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 46%;
-      aspect-ratio: 1 / 1;
+      width: 90px;
+      height: 90px;
       transform: translate(-50%, -50%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      background: #000000;
-      border: 2px solid #ffffff;
+      background: #ffffff;
+      color: #000000;
       border-radius: 50%;
-      font-size: 15px;
-      line-height: 1.3;
-      color: #ffffff;
-      text-align: center;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
     .vinyl-needle {
       position: absolute;
-      top: 8%;
-      right: 8%;
-      width: 46%;
-      height: 46%;
+      top: 0;
+      right: 10px;
+      width: 90px;
+      height: 170px;
       cursor: pointer;
-      transition: transform 0.8s ease;
-      transform-origin: top right;
+      z-index: 3;
     }
 
-    .vinyl-needle.playing {
-      transform: rotate(28deg);
-    }
-
-    .vinyl-needle-line {
+    .vinyl-needle-arm {
       position: absolute;
       top: 0;
-      right: 0;
-      width: 4px;
-      height: 100%;
+      right: 20px;
+      width: 8px;
+      height: 130px;
       background: #ffffff;
-      transform-origin: top right;
-      transform: rotate(18deg);
+      transform-origin: top center;
+      transform: rotate(-38deg);
+      transition: transform 0.8s ease;
+    }
+
+    .vinyl-needle.playing .vinyl-needle-arm {
+      transform: rotate(8deg);
     }
 
     .vinyl-needle-head {
       position: absolute;
       bottom: 0;
-      left: 0;
-      width: 22px;
-      height: 22px;
+      left: -4px;
+      width: 16px;
+      height: 16px;
       background: #ffffff;
       border-radius: 50%;
+    }
+
+    .vinyl-text {
+      position: absolute;
+      top: 70px;
+      right: -10px;
+      width: 170px;
+      padding: 16px;
+      border: 2px solid #ffffff;
+      background: #000000;
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1.3;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 4;
+    }
+
+    .vinyl-text.visible {
+      opacity: 1;
     }
 
     .final-text {
@@ -455,11 +471,11 @@
 
     @keyframes vinyl-spin {
       from {
-        transform: translate(-50%, -50%) rotate(0deg);
+        transform: rotate(0deg);
       }
 
       to {
-        transform: translate(-50%, -50%) rotate(360deg);
+        transform: rotate(360deg);
       }
     }
   </style>
@@ -644,28 +660,35 @@
       </div>
     </div>
 
-    <button class="next-button hidden" id="vinylNextButton" onclick="openVinyl()">
-      дальше
-    </button>
+    <div class="sound">
+      <button class="next-button hidden" id="vinylButton" onclick="openVinyl()">
+        дальше
+      </button>
+    </div>
   </section>
 
   <section id="vinyl" class="section hidden">
-    <h2>включи пластинку</h2>
+    <h2>поставь иглу</h2>
 
-    <div class="vinyl-player">
+    <div class="vinyl-stage">
       <div class="vinyl-record" id="vinylRecord">
-        <div class="vinyl-center" id="vinylText">
-          нажми на иглу
+        <div class="vinyl-center">
+          притяжение
         </div>
       </div>
 
-      <div class="vinyl-needle" id="vinylNeedle" onclick="startVinyl()">
-        <div class="vinyl-needle-line"></div>
-        <div class="vinyl-needle-head"></div>
+      <div class="vinyl-needle" id="vinylNeedle" onclick="playVinyl()">
+        <div class="vinyl-needle-arm">
+          <div class="vinyl-needle-head"></div>
+        </div>
+      </div>
+
+      <div class="vinyl-text" id="vinylText">
+        нажми на иглу
       </div>
     </div>
 
-    <button class="next-button hidden" id="finalButton" onclick="openFinal()">
+    <button class="next-button hidden" id="vinylNextButton" onclick="openFinal()">
       открыть подарок
     </button>
   </section>
@@ -737,7 +760,7 @@
     }
 
     function openFinal() {
-      document.getElementById("finalButton").classList.add("hidden");
+      document.getElementById("vinylNextButton").classList.add("hidden");
 
       const final = document.getElementById("final");
       final.classList.remove("hidden");
@@ -746,48 +769,6 @@
         final.classList.add("visible");
         final.scrollIntoView({ behavior: "smooth" });
       }, 50);
-    }
-
-    const vinylPhrases = [
-      "сначала песня не зацепила",
-      "потом она втянулась",
-      "на концерте вы плакали вместе",
-      "этот момент останется с тобой"
-    ];
-
-    let vinylStarted = false;
-
-    function startVinyl() {
-      if (vinylStarted) return;
-      vinylStarted = true;
-
-      const record = document.getElementById("vinylRecord");
-      const needle = document.getElementById("vinylNeedle");
-      const text = document.getElementById("vinylText");
-
-      needle.classList.add("playing");
-      record.classList.add("spinning");
-
-      let index = 0;
-
-      function showNextPhrase() {
-        if (index >= vinylPhrases.length) {
-          text.textContent = "песня, которая осталась с тобой";
-
-          setTimeout(() => {
-            document.getElementById("finalButton").classList.remove("hidden");
-          }, 1200);
-
-          return;
-        }
-
-        text.textContent = vinylPhrases[index];
-        index++;
-
-        setTimeout(showNextPhrase, 3200);
-      }
-
-      setTimeout(showNextPhrase, 900);
     }
 
     const radioFrequencies = [92.4, 97.8, 103.6];
@@ -870,6 +851,50 @@
 
       knob.addEventListener("pointerup", stop);
       knob.addEventListener("pointercancel", stop);
+    }
+
+    const vinylPhrases = [
+      "сначала песня не зацепила.",
+      "потом она втянулась.",
+      "на концерте вы плакали вместе.",
+      "этот момент останется с тобой."
+    ];
+
+    let vinylPhraseIndex = 0;
+    let vinylStarted = false;
+
+    function playVinyl() {
+      if (vinylStarted) return;
+
+      vinylStarted = true;
+
+      const record = document.getElementById("vinylRecord");
+      const needle = document.getElementById("vinylNeedle");
+      const text = document.getElementById("vinylText");
+
+      record.classList.add("playing");
+      needle.classList.add("playing");
+
+      text.classList.add("visible");
+      text.textContent = vinylPhrases[0];
+
+      vinylPhraseIndex = 1;
+
+      const interval = setInterval(() => {
+        if (vinylPhraseIndex >= vinylPhrases.length) {
+          clearInterval(interval);
+          document.getElementById("vinylNextButton").classList.remove("hidden");
+          return;
+        }
+
+        text.classList.remove("visible");
+
+        setTimeout(() => {
+          text.textContent = vinylPhrases[vinylPhraseIndex];
+          text.classList.add("visible");
+          vinylPhraseIndex++;
+        }, 500);
+      }, 3200);
     }
 
     function drawNoise(canvas) {
@@ -1026,7 +1051,12 @@
         selectedLeft = null;
 
         if (matchedPairs === 6) {
-          document.getElementById("vinylNextButton").classList.remove("hidden");
+          const vinylButton = document.getElementById("vinylButton");
+          vinylButton.classList.remove("hidden");
+
+          setTimeout(() => {
+            vinylButton.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 300);
         }
       } else {
         selectedLeft.classList.remove("selected");
