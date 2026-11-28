@@ -291,9 +291,11 @@
     }
 
     .vinyl-stage {
+      position: relative;
       width: 100%;
       max-width: 350px;
       margin: 0 auto;
+      padding-top: 30px;
     }
 
     .vinyl-record {
@@ -330,40 +332,40 @@
       background: #ffffff;
       color: #000000;
       border-radius: 50%;
-      font-size: 13px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      font-size: 30px;
+      line-height: 1;
     }
 
     .vinyl-needle {
-      position: relative;
-      width: 90px;
-      height: 170px;
-      margin: -170px 0 0 auto;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 150px;
+      height: 150px;
       cursor: pointer;
-      z-index: 3;
+      z-index: 4;
     }
 
     .vinyl-needle-arm {
       position: absolute;
       top: 0;
-      right: 20px;
-      width: 8px;
-      height: 130px;
+      right: 0;
+      width: 7px;
+      height: 120px;
       background: #ffffff;
       transform-origin: top center;
-      transform: rotate(-38deg);
-      transition: transform 0.8s ease;
+      transform: rotate(-35deg);
+      transition: transform 0.9s ease;
     }
 
     .vinyl-needle.playing .vinyl-needle-arm {
-      transform: rotate(8deg);
+      transform: rotate(18deg);
     }
 
     .vinyl-needle-head {
       position: absolute;
-      bottom: 0;
-      left: -4px;
+      bottom: -8px;
+      left: -5px;
       width: 16px;
       height: 16px;
       background: #ffffff;
@@ -672,7 +674,7 @@
     <div class="vinyl-stage">
       <div class="vinyl-record" id="vinylRecord">
         <div class="vinyl-center">
-          притяжение
+          <3
         </div>
       </div>
 
