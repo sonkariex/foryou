@@ -167,48 +167,66 @@
       margin-top: 55px;
     }
 
-    .radio-display {
+    .radio-body {
       max-width: 350px;
       margin: 0 auto;
-      padding: 20px 16px;
+      padding: 24px 18px;
       border: 2px solid #ffffff;
     }
 
+    .radio-screen {
+      padding: 22px 14px;
+      border: 2px solid #ffffff;
+      animation: radio-flicker 2.4s infinite;
+    }
+
     .radio-frequency {
-      font-size: 28px;
-      letter-spacing: 2px;
+      font-size: 42px;
+      letter-spacing: 4px;
+      animation: radio-shake 0.18s steps(2) infinite;
     }
 
-    .radio-status {
-      margin-top: 10px;
-      font-size: 14px;
+    .radio-knob {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin: 30px auto 0;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
     }
 
-    .radio-slider {
-      width: 100%;
+    .radio-knob:active {
+      cursor: grabbing;
+    }
+
+    .radio-knob-inner {
+      position: absolute;
+      inset: 18px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      transition: transform 0.08s linear;
+    }
+
+    .radio-knob-marker {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 3px;
+      height: 22px;
+      margin-left: -1.5px;
+      background: #ffffff;
+    }
+
+    .radio-scale {
       max-width: 350px;
-      margin-top: 22px;
-      appearance: none;
-      height: 3px;
-      background: #ffffff;
-      outline: none;
-    }
-
-    .radio-slider::-webkit-slider-thumb {
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      background: #ffffff;
-      border: 0;
-      cursor: pointer;
-    }
-
-    .radio-slider::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      background: #ffffff;
-      border: 0;
-      cursor: pointer;
+      margin: 26px auto 0;
+      font-size: 12px;
+      letter-spacing: 2px;
+      display: flex;
+      justify-content: space-between;
     }
 
     .radio-story {
@@ -295,6 +313,58 @@
       font-size: 12px;
       color: #ffffff;
     }
+
+    @keyframes radio-flicker {
+      0%, 74%, 100% {
+        opacity: 1;
+      }
+
+      76% {
+        opacity: 0.35;
+      }
+
+      78% {
+        opacity: 0.9;
+      }
+
+      80% {
+        opacity: 0.15;
+      }
+
+      83% {
+        opacity: 1;
+      }
+
+      87% {
+        opacity: 0.55;
+      }
+
+      90% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes radio-shake {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      25% {
+        transform: translate(-1px, 1px);
+      }
+
+      50% {
+        transform: translate(1px, -1px);
+      }
+
+      75% {
+        transform: translate(-1px, 0);
+      }
+
+      100% {
+        transform: translate(1px, 0);
+      }
+    }
   </style>
 </head>
 <body>
@@ -370,26 +440,28 @@
   <section id="radio" class="section hidden">
     <h2>настрой частоту</h2>
 
-    <div class="radio-display">
-      <div class="radio-frequency" id="radioFrequency">
-        88.0
+    <div class="radio-body">
+      <div class="radio-screen">
+        <div class="radio-frequency" id="radioFrequency">
+          88.0
+        </div>
       </div>
 
-      <div class="radio-status" id="radioStatus">
-        помехи
+      <div class="radio-knob" id="radioKnob">
+        <div class="radio-knob-inner" id="radioKnobInner">
+          <div class="radio-knob-marker"></div>
+        </div>
+      </div>
+
+      <div class="radio-scale">
+        <span>88</span>
+        <span>92</span>
+        <span>96</span>
+        <span>100</span>
+        <span>104</span>
+        <span>108</span>
       </div>
     </div>
-
-    <input
-      class="radio-slider"
-      id="radioSlider"
-      type="range"
-      min="88"
-      max="108"
-      step="0.1"
-      value="88"
-      oninput="checkFrequency()"
-    >
 
     <div id="radioStories">
       <div class="radio-story hidden" id="story1">
@@ -552,42 +624,84 @@
 
     const radioFrequencies = [92.4, 97.8, 103.6];
     const radioFound = [false, false, false];
+    let radioValue = 88;
 
-    function checkFrequency() {
-      const slider = document.getElementById("radioSlider");
-      const value = Number(slider.value);
-
+    function updateRadio() {
       document.getElementById("radioFrequency").textContent =
-        value.toFixed(1);
+        radioValue.toFixed(1);
 
       let foundIndex = -1;
 
       radioFrequencies.forEach((frequency, index) => {
-        if (!radioFound[index] && Math.abs(value - frequency) < 0.3) {
+        if (!radioFound[index] && Math.abs(radioValue - frequency) < 0.3) {
           foundIndex = index;
         }
       });
 
-      if (foundIndex === -1) {
-        document.getElementById("radioStatus").textContent = "помехи";
-        return;
+      if (foundIndex !== -1) {
+        radioFound[foundIndex] = true;
+
+        const story = document.getElementById("story" + (foundIndex + 1));
+        story.classList.remove("hidden");
+
+        const foundCount = radioFound.filter(item => item).length;
+
+        if (foundCount === 3) {
+          document.getElementById("radioNextButton").classList.remove("hidden");
+        }
+      }
+    }
+
+    function initRadioKnob() {
+      const knob = document.getElementById("radioKnob");
+      const inner = document.getElementById("radioKnobInner");
+
+      let active = false;
+      let lastAngle = 0;
+
+      function getAngle(event) {
+        const rect = knob.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        return Math.atan2(
+          event.clientY - centerY,
+          event.clientX - centerX
+        ) * 180 / Math.PI;
       }
 
-      radioFound[foundIndex] = true;
+      knob.addEventListener("pointerdown", event => {
+        active = true;
+        knob.setPointerCapture(event.pointerId);
+        lastAngle = getAngle(event);
+      });
 
-      const story = document.getElementById("story" + (foundIndex + 1));
-      story.classList.remove("hidden");
+      knob.addEventListener("pointermove", event => {
+        if (!active) return;
 
-      document.getElementById("radioStatus").textContent =
-        "частота найдена";
+        const angle = getAngle(event);
+        let difference = angle - lastAngle;
 
-      const foundCount = radioFound.filter(item => item).length;
+        if (difference > 180) difference -= 360;
+        if (difference < -180) difference += 360;
 
-      if (foundCount === 3) {
-        document.getElementById("radioStatus").textContent =
-          "все частоты найдены";
-        document.getElementById("radioNextButton").classList.remove("hidden");
-      }
+        radioValue += difference * 0.028;
+
+        if (radioValue < 88) radioValue = 88;
+        if (radioValue > 108) radioValue = 108;
+
+        lastAngle = angle;
+
+        inner.style.transform = `rotate(${(radioValue - 88) * 18}deg)`;
+        updateRadio();
+      });
+
+      const stop = () => {
+        active = false;
+      };
+
+      knob.addEventListener("pointerup", stop);
+      knob.addEventListener("pointercancel", stop);
     }
 
     function drawNoise(canvas) {
@@ -756,6 +870,8 @@
         selectedLeft = null;
       }
     }
+
+    initRadioKnob();
   </script>
 </body>
 </html>
